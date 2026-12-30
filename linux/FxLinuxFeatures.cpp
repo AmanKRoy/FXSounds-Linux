@@ -201,6 +201,22 @@ bool isAutostartEnabled()
     return f.existsAsFile() && !f.loadFileAsString().contains("Hidden=true");
 }
 
+static juce::String formatAutostartExec(const juce::String &exe)
+{
+    juce::String escaped;
+    for (auto c : exe) {
+        if (c == '\\')     escaped << "\\\\\\\\";
+        else if (c == '"') escaped << "\\\\\"";
+        else if (c == '`') escaped << "\\\\`";
+        else if (c == '$') escaped << "\\\\$";
+        else if (c == '%') escaped << "%%";
+        else               escaped << juce::String::charToString(c);
+    }
+    // GLib looks up argv[0] before expanding %%, so launch through env when the path contains %.
+    juce::String prefix = exe.contains("%") ? "env " : "";
+    return prefix + "\"" + escaped + "\" --run_minimized";
+}
+
 void setAutostartEnabled(bool enable)
 {
     auto f = autostartFile();
@@ -213,7 +229,7 @@ void setAutostartEnabled(bool enable)
                       "Type=Application\n"
                       "Name=FxSound\n"
                       "Comment=Audio enhancer\n"
-                      "Exec=\"" + exe + "\" --run_minimized\n"
+                      "Exec=" + formatAutostartExec(exe) + "\n"
                       "Icon=fxsound\n"
                       "Terminal=false\n"
                       "X-GNOME-Autostart-enabled=true\n"
