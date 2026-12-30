@@ -105,13 +105,14 @@ fetch() {  # fetch <file>: download + verify against the release's SHA256SUMS
     curl -fL --progress-bar -o "$TMP/$1" "$DL/$1" || die "Download failed: $DL/$1"
     chmod 644 "$TMP/$1"
     if [ -z "${SUMS_DONE:-}" ]; then
-        curl -fsSL -o "$TMP/SHA256SUMS" "$DL/SHA256SUMS" 2>/dev/null || rm -f "$TMP/SHA256SUMS"
+        curl -fsSL -o "$TMP/SHA256SUMS" "$DL/SHA256SUMS" \
+            || die "Could not download checksums: $DL/SHA256SUMS"
         SUMS_DONE=1
     fi
-    if [ -f "$TMP/SHA256SUMS" ] && command -v sha256sum >/dev/null 2>&1; then
-        (cd "$TMP" && grep " $1\$" SHA256SUMS | sed 's/ \*/  /' | sha256sum -c --status) \
-            || die "The download of $1 is damaged (checksum mismatch). Please try again."
-    fi
+    command -v sha256sum >/dev/null 2>&1 \
+        || die "sha256sum is needed to verify the download (install coreutils)."
+    (cd "$TMP" && grep " $1\$" SHA256SUMS | sed 's/ \*/  /' | sha256sum -c --status) \
+        || die "The download of $1 is damaged (checksum mismatch). Please try again."
 }
 
 user_install() {
