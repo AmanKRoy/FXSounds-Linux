@@ -71,8 +71,8 @@ WAS_RUNNING=0
 
 # ------------------------------------------------------------------------------- uninstall
 if [ "$ACTION" = uninstall ]; then
-    stop_running
     [ -d "$PREFIX" ] || [ -e "$BINDIR/fxsound" ] || [ -e "$APPS/fxsound.desktop" ] || { say "FxSound is not installed in $PREFIX."; exit 0; }
+    stop_running
     if [ -L "$BINDIR/fxsound" ] || grep -q "FxSound launcher" "$BINDIR/fxsound" 2>/dev/null; then rm -f "$BINDIR/fxsound"; fi
     rm -f "$APPS/fxsound.desktop"
     for s in 16 22 24 32 48 64 128 256; do rm -f "$ICONS/${s}x${s}/apps/fxsound.png"; done
