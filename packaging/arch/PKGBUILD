@@ -17,7 +17,7 @@ options=('!strip' '!debug')
 install=fxsound.install
 source=("https://github.com/tasin-py/FXSounds-Linux/releases/download/v${pkgver}/fxsound-${pkgver}-pkgroot.tar.gz")
 noextract=("fxsound-${pkgver}-pkgroot.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('27dc1b457c96d30daf532b136ead86f3fc3c6cb517afe7baeadfbf9569a43c60')
 
 package() {
     tar -xzf "${srcdir}/fxsound-${pkgver}-pkgroot.tar.gz" -C "${pkgdir}"

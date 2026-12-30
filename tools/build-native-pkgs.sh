@@ -18,7 +18,8 @@ case "${1:-}" in
         B=/tmp/fxsound-pkgbuild
         rm -rf "$B"; mkdir -p "$B"
         cp "$SRC/packaging/arch/PKGBUILD" "$SRC/packaging/arch/fxsound.install" "$DIST/fxsound-$VER-pkgroot.tar.gz" "$B/"
-        sed -i "s/^pkgver=.*/pkgver=$VER/; s/^sha256sums=.*/sha256sums=('$(sha256sum "$B/fxsound-$VER-pkgroot.tar.gz" | cut -d' ' -f1)')/" "$B/PKGBUILD"
+        PKGHASH="$(sha256sum "$B/fxsound-$VER-pkgroot.tar.gz" | cut -d' ' -f1)"
+        sed -i "s/^pkgver=.*/pkgver=$VER/; s/^sha256sums=.*/sha256sums=('$PKGHASH')/" "$B/PKGBUILD" "$SRC/packaging/arch/PKGBUILD"
         id builder >/dev/null 2>&1 || useradd -m builder
         chown -R builder "$B"
         su builder -s /bin/sh -c "cd $B && makepkg -f --nodeps >makepkg.log 2>&1" || { tail -20 "$B/makepkg.log"; exit 1; }
